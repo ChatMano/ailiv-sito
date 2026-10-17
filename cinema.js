@@ -29,15 +29,17 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
   document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 }
 reducedMotion.addEventListener('change',e=>{if(e.matches)document.documentElement.classList.remove('motion-ready');});
-let scrollQueued = false;
+let scrollQueued = false, progressMax=0;
+const progressBar=document.querySelector('.reading-progress');
 function updateProgress() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  document.querySelector('.reading-progress').style.transform=`scaleX(${max>0?Math.min(1,Math.max(0,scrollY/max)):0})`;
+  if(progressBar)progressBar.style.transform=`scaleX(${progressMax>0?Math.min(1,Math.max(0,scrollY/progressMax)):0})`;
   scrollQueued=false;
 }
+function measureProgress(){progressMax=document.documentElement.scrollHeight-innerHeight;updateProgress();}
 addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(updateProgress);}},{passive:true});
-addEventListener('resize',updateProgress,{passive:true});
-updateProgress();
+addEventListener('resize',measureProgress,{passive:true});
+if('ResizeObserver' in window)new ResizeObserver(measureProgress).observe(document.body);
+measureProgress();
 
 // Every tab set supports touch, keyboard arrows, Home and End.
 function bindTabs(selector,select) {
@@ -136,124 +138,6 @@ function showQuestion(key,animate=true){
 bindTabs('[data-question]',tab=>showQuestion(tab.dataset.question));
 showQuestion('promo',false);
 
-const dialog=byId('film-dialog'), film=byId('full-film');
-const teaser=byId('teaser'), motionToggle=byId('motion-toggle');
-let manualPause=reducedMotion.matches||Boolean(navigator.connection?.saveData),teaserVisible=false;
-function syncMotion(){
-  if(!teaser)return;
-  const shouldPlay=teaserVisible&&!manualPause&&!dialog.open&&!document.hidden;
-  if(shouldPlay){if(!teaser.src)teaser.src=teaser.dataset.src;teaser.play().catch(()=>{});}else teaser.pause();
-  motionToggle.textContent=manualPause?'▶':'Ⅱ';
-  motionToggle.setAttribute('aria-pressed',String(manualPause));
-  motionToggle.setAttribute('aria-label',manualPause?'Riproduci l’anteprima animata':'Metti in pausa l’anteprima animata');
-}
-if(teaser){
-  motionToggle.addEventListener('click',()=>{manualPause=!manualPause;syncMotion();});
-  new IntersectionObserver(entries=>{teaserVisible=entries[0].isIntersecting;syncMotion();},{threshold:.15}).observe(teaser);
-  reducedMotion.addEventListener('change',()=>{manualPause=reducedMotion.matches;syncMotion();});
-  document.addEventListener('visibilitychange',syncMotion);
-  syncMotion();
-}
-let filmOpener=null, requestedTime=0;
-film.addEventListener('loadedmetadata',()=>{film.currentTime=requestedTime;});
-document.querySelectorAll('[data-film]').forEach(button=>button.addEventListener('click',()=>{
-  filmOpener=button;requestedTime=Number(button.dataset.film);
-  dialog.showModal();document.body.classList.add('modal-open');
-  if(teaser)teaser.pause();
-  byId('portal-video')?.pause();
-  if(film.readyState>0)film.currentTime=requestedTime;
-  film.play().catch(()=>{});
-}));
-byId('close-film').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('click',e=>{
-  const r=dialog.getBoundingClientRect();
-  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
-});
-dialog.addEventListener('close',()=>{film.pause();document.body.classList.remove('modal-open');syncMotion();filmOpener?.focus();});
-document.querySelectorAll('[data-seek]').forEach(button=>button.addEventListener('click',()=>{requestedTime=Number(button.dataset.seek);film.currentTime=requestedTime;film.play().catch(()=>{});}));
-
-const portal=byId('portal-video');
-if(portal){
-  const stage=document.querySelector('.portal-stage');
-  const trigger=byId('enter-system'), hotspot=byId('portal-logo');
-  const startActions=stage.querySelector('.portal-start');
-  const controls=stage.querySelector('.portal-playback'), finish=stage.querySelector('.portal-finish');
-  const poster=stage.querySelector('.portal-poster'), pause=byId('pause-portal'), status=byId('portal-status');
-  let state='ready', attempt=0;
-  function setState(next){
-    state=next;stage.dataset.portalState=next;
-    const initial=next==='ready'||next==='loading';
-    startActions.hidden=!initial;hotspot.hidden=!initial;
-    trigger.disabled=hotspot.disabled=next==='loading';
-    controls.hidden=!['playing','paused'].includes(next);
-    finish.hidden=next!=='ended';
-    stage.setAttribute('aria-busy',String(next==='loading'));
-  }
-  function preparePortal(){
-    if(!portal.getAttribute('src')){portal.src=portal.dataset.src;portal.preload='auto';portal.load();}
-  }
-  function failPortal(){
-    attempt++;portal.pause();portal.hidden=true;stage.classList.remove('has-video-frame');
-    poster.src='assets/ingresso-partenza-v3.webp';setState('ready');
-    status.textContent='Il video non è partito. Premi di nuovo per riprovare.';
-  }
-  function finishPortal(){
-    const keepFocus=controls.contains(document.activeElement)||document.activeElement===trigger||document.activeElement===hotspot;
-    portal.pause();setState('ended');status.textContent='I dati sono collegati. Scopri cosa cambia nel lavoro di ogni giorno.';
-    if(keepFocus)finish.querySelector('a').focus({preventScroll:true});
-  }
-  function startPortal(forceMotion=false){
-    if(state==='loading')return;
-    const thisAttempt=++attempt;
-
-    if(reducedMotion.matches&&!forceMotion){
-      portal.hidden=true;stage.classList.remove('has-video-frame');
-      poster.src='assets/ingresso-arrivo-v3.webp';poster.alt='Il ristorante di Marco e Giulia e il logo AILIV';
-      finishPortal();return;
-    }
-    poster.src='assets/ingresso-partenza-v3.webp';
-    poster.alt='Sul computer di Marco e Giulia, il logo AILIV da cliccare';
-    stage.classList.remove('has-video-frame');setState('loading');
-    status.textContent='L’ingresso si sta aprendo…';
-    preparePortal();portal.hidden=false;portal.currentTime=0;
-    portal.play().catch(()=>{if(attempt===thisAttempt)failPortal();});
-  }
-  portal.addEventListener('playing',()=>{
-    if(!['loading','paused'].includes(state))return;
-    const isFirstFrame=state==='loading';
-    const thisAttempt=attempt;
-    const revealFrame=()=>{
-      if(attempt!==thisAttempt||portal.paused)return;
-      stage.classList.add('has-video-frame');setState('playing');
-      pause.innerHTML='Ⅱ <span>Pausa</span>';pause.setAttribute('aria-label','Metti in pausa l’ingresso');
-      status.textContent='Dal computer, dentro il sistema.';
-
-    };
-    if('requestVideoFrameCallback' in portal)portal.requestVideoFrameCallback(revealFrame);
-    else requestAnimationFrame(revealFrame);
-  });
-  [trigger,hotspot].forEach(button=>{
-    button.addEventListener('click',()=>startPortal());
-    button.addEventListener('pointerenter',preparePortal,{once:true});
-    button.addEventListener('focus',preparePortal,{once:true});
-  });
-  byId('replay-portal').addEventListener('click',()=>startPortal(true));
-  byId('skip-portal').addEventListener('click',()=>{
-    finishPortal();
-    const target=byId('squadra');target.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});
-    target.querySelector('button').focus({preventScroll:true});
-  });
-  pause.addEventListener('click',()=>{
-    if(portal.paused){portal.play().catch(failPortal);}
-    else{portal.pause();setState('paused');pause.innerHTML='▶ <span>Riprendi</span>';pause.setAttribute('aria-label','Riprendi l’ingresso');}
-  });
-  portal.addEventListener('ended',finishPortal);
-  portal.addEventListener('pause',()=>{
-    if(state==='playing'&&!portal.ended){setState('paused');pause.innerHTML='▶ <span>Riprendi</span>';pause.setAttribute('aria-label','Riprendi l’ingresso');}
-  });
-  portal.addEventListener('error',()=>{if(['loading','playing','paused'].includes(state))failPortal();});
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&state==='playing'){portal.pause();setState('paused');pause.innerHTML='▶ <span>Riprendi</span>';pause.setAttribute('aria-label','Riprendi l’ingresso');}
-  });
-  reducedMotion.addEventListener('change',e=>{if(e.matches&&['playing','loading'].includes(state)){poster.src='assets/ingresso-arrivo-v3.webp';poster.alt='Il ristorante di Marco e Giulia e il logo AILIV';portal.hidden=true;stage.classList.remove('has-video-frame');finishPortal();}});
-}
+// Decorative movement stops outside the viewport; films start only on request.
+const heroSection=byId('top');
+if(heroSection&&'IntersectionObserver' in window){new IntersectionObserver(entries=>{heroSection.classList.toggle('is-visible',entries[0].isIntersecting);},{threshold:0}).observe(heroSection);}

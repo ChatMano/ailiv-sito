@@ -126,14 +126,4 @@
     var el = e.target && e.target.closest ? e.target.closest('#mode-before,#mode-after,#connect-data,#run-automation,[data-auto-scenario],[data-scenario]') : null;
     if (el) gtag('event','demo_interaction',{control:el.id,scenario:el.dataset.autoScenario || el.dataset.scenario || ''});
   });
-  var film = document.getElementById('full-film');
-  if (film) {
-    var milestones = {};
-    film.addEventListener('play',function(){ if(!milestones.start){milestones.start=true;gtag('event','video_start',{video_title:'AILIV — Dentro la tua azienda',video_provider:'self_hosted'});} });
-    film.addEventListener('timeupdate',function(){
-      if(!film.duration || film.seeking)return;
-      [25,50,75].forEach(function(p){if(!milestones[p] && film.currentTime/film.duration*100>=p){milestones[p]=true;gtag('event','video_progress',{video_title:'AILIV — Dentro la tua azienda',video_percent:p,video_provider:'self_hosted'});}});
-    });
-    film.addEventListener('ended',function(){if(!milestones.end){milestones.end=true;gtag('event','video_complete',{video_title:'AILIV — Dentro la tua azienda',video_provider:'self_hosted'});} });
-  }
 })();

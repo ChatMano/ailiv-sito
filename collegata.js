@@ -28,14 +28,19 @@
   });
   // Keep a single contact destination. Hide the mobile bar near the form or keyboard.
   const contact=document.getElementById('check-up'), hero=document.getElementById('top'), bar=document.getElementById('mobile-contact');
+  let heroVisible=true,contactVisible=false;
   function updateContactBar() {
-    const rect=contact.getBoundingClientRect();
     const editing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-    const visible=innerWidth<=600 && hero.getBoundingClientRect().bottom<72 && (rect.top>innerHeight || rect.bottom<72) && !editing;
+    const visible=innerWidth<=600 && !heroVisible && !contactVisible && !editing;
     bar.hidden=!visible;document.body.classList.toggle('has-contact-bar',visible);
   }
-  let queued=false;
-  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{updateContactBar();queued=false;});}},{passive:true});
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.target===hero)heroVisible=entry.isIntersecting;else contactVisible=entry.isIntersecting;});updateContactBar();},{rootMargin:'-72px 0px 0px 0px'});
+    observer.observe(hero);observer.observe(contact);
+  }else{
+    let queued=false;
+    addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{heroVisible=hero.getBoundingClientRect().bottom>=72;const r=contact.getBoundingClientRect();contactVisible=r.top<=innerHeight&&r.bottom>=72;updateContactBar();queued=false;});}},{passive:true});
+  }
   addEventListener('resize',updateContactBar,{passive:true});
   document.addEventListener('focusin',updateContactBar); document.addEventListener('focusout',()=>setTimeout(updateContactBar,0));
   window.visualViewport?.addEventListener('resize',updateContactBar);
