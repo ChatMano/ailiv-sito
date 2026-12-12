@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#B71E28">
+  <title>Ariò · Vigilia &amp; Capodanno · Le nostre specialità di mare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lato:wght@400;700;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; background: #4E0B11 !important; }
+
+    .an26 {
+      --red: #B71E28;
+      --red-dark: #8F151E;
+      --ink: #1F1B1B;
+      --muted: #4A4545;
+      --dots: #C9BFB8;
+      --paper: #FFFFFF;
+      box-sizing: border-box;
+      min-height: 100vh;
+      background:
+        radial-gradient(120% 60% at 50% 0%, #8A1720 0%, rgba(138,23,32,0) 70%),
+        linear-gradient(180deg, #6A1118 0%, #4E0B11 55%, #3E080D 100%);
+      color: var(--ink);
+      font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 0 0 40px;
+    }
+    .an26 *, .an26 *::before, .an26 *::after { box-sizing: border-box; }
+    .an26 a { -webkit-tap-highlight-color: transparent; }
+
+    /* ---------- barra in alto ---------- */
+    .an26-top {
+      position: sticky; top: 0; z-index: 5;
+      background: var(--red);
+      box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+    .an26-top-in {
+      max-width: 600px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px;
+    }
+    .an26-back-mini {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #fff; text-decoration: none;
+      font-weight: 700; font-size: 15px; letter-spacing: .01em;
+      padding: 7px 14px 7px 10px;
+      border: 1.5px solid rgba(255,255,255,.85); border-radius: 999px;
+    }
+    .an26-back-mini svg { width: 9px; height: 15px; flex: none; }
+
+    /* ---------- cartoncino del menù ---------- */
+    .an26-wrap { max-width: 600px; margin: 0 auto; padding: 18px 12px 0; }
+    .an26-card {
+      position: relative;
+      background: var(--paper);
+      border-top: 10px solid var(--red);
+      border-bottom: 10px solid var(--red);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+      padding: 12px;
+    }
+    .an26-frame {
+      border: 3px solid var(--red);
+      padding: 4px;
+    }
+    .an26-frame-in {
+      border: 1px solid var(--red);
+      padding: 22px clamp(14px, 4.5vw, 34px) 26px;
+    }
+
+    .an26-head { text-align: center; }
+    .an26-logo {
+      display: block; width: clamp(92px, 26vw, 124px); height: auto;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      box-shadow: 0 3px 10px rgba(0,0,0,.18);
+    }
+    .an26-script {
+      font-family: 'Great Vibes', 'Brush Script MT', cursive;
+      color: var(--red);
+      font-weight: 400;
+      font-size: clamp(30px, 8.6vw, 42px);
+      line-height: 1.1;
+      margin: 4px 0 0;
+    }
+    .an26-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(34px, 10.4vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -.01em;
+      color: var(--ink);
+      margin: 2px 0 8px;
+    }
+    .an26-dates {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(17px, 4.9vw, 24px);
+      color: #333;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .an26-dates .sep { color: var(--red); padding: 0 .25em; }
+    .an26-dates span.nb { white-space: nowrap; }
+    @media (max-width: 519px) {
+      .an26-dates .sep { display: none; }
+      .an26-dates span.nb { display: block; }
+    }
+
+    .an26-orn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 14px auto 6px; max-width: 320px;
+    }
+    .an26-orn::before, .an26-orn::after {
+      content: ""; flex: 1; height: 1px; background: var(--red);
+    }
+    .an26-orn svg { width: 40px; height: 12px; flex: none; }
+
+    /* ---------- sezioni e piatti ---------- */
+    .an26-sec {
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(13px, 3.5vw, 16px);
+      letter-spacing: .28em;
+      color: var(--red);
+      margin: 18px 0 8px;
+      padding-left: .28em;
+    }
+    .an26-list { list-style: none; margin: 0; padding: 0; }
+    .an26-item {
+      display: flex; align-items: flex-end; gap: 6px;
+      padding: 7px 0;
+      font-size: clamp(16.5px, 4.5vw, 21px);
+      line-height: 1.25;
+    }
+    .an26-name { flex: 0 1 auto; color: var(--ink); }
+    .an26-name small {
+      font-size: .74em; color: var(--muted); white-space: nowrap;
+    }
+    .an26-name small.wrap { white-space: normal; }
+    .an26-dots {
+      flex: 1 1 14px; min-width: 14px;
+      border-bottom: 2px dotted var(--dots);
+      margin-bottom: .32em;
+    }
+    .an26-price {
+      flex: none; white-space: nowrap;
+      color: var(--red); font-weight: 900;
+      font-size: 1.04em;
+    }
+    .an26-price small { font-weight: 400; font-size: .78em; }
+
+    /* ---------- prenotazione ---------- */
+    .an26-book { text-align: center; margin-top: 4px; }
+    .an26-book h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      color: var(--red);
+      font-size: clamp(26px, 7.4vw, 36px);
+      margin: 8px 0 8px;
+      line-height: 1.1;
+    }
+    .an26-book p {
+      margin: 0 0 6px;
+      font-size: clamp(15px, 4.1vw, 19px);
+      line-height: 1.45;
+      color: #2b2727;
+    }
+    .an26-book p .nb { white-space: nowrap; }
+    .an26-book p .line { display: block; }
+    .an26-tel {
+      display: inline-block;
+      margin: 10px 0 6px;
+      font-weight: 900;
+      font-size: clamp(30px, 8.8vw, 44px);
+      letter-spacing: -.01em;
+      color: var(--ink);
+      text-decoration: none;
+      line-height: 1.1;
+    }
+    .an26-tel-hint {
+      display: block;
+      font-size: 13px; font-weight: 700; letter-spacing: .08em;
+      color: var(--red); text-transform: uppercase;
+      margin: -2px 0 8px;
+    }
+    .an26-book .an26-addr { color: #333; }
+    .an26-book .an26-wish {
+      font-family: 'Great Vibes', 'Brush Script MT', cursive;
+      color: var(--red);
+      font-size: clamp(40px, 11vw, 54px);
+      line-height: 1;
+      margin: 6px 0 0;
+    }
+
+    /* ---------- pulsante Torna in app ---------- */
+    .an26-cta { text-align: center; padding: 30px 16px 6px; }
+    .an26-back {
+      display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+      min-width: min(100%, 340px);
+      padding: 18px 40px 18px 34px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #D5242E 0%, #B71E28 55%, #93161F 100%);
+      color: #fff; text-decoration: none;
+      font-weight: 900; font-size: clamp(24px, 6.6vw, 30px); letter-spacing: .005em;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 3px var(--red), 0 0 0 5px rgba(255,255,255,.18), 0 14px 30px rgba(0, 0, 0, .45);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .an26-back:active { transform: translateY(1px) scale(.99); }
+    .an26-back svg { width: 14px; height: 24px; flex: none; }
+
+    /* ---------- neve ---------- */
+    .an26-snow {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 20;
+    }
+    @media (prefers-reduced-motion: reduce) { .an26-snow { display: none; } }
+
+    @media (min-width: 640px) {
+      .an26-wrap { padding-top: 28px; }
+      .an26-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="an26">
+
+  <header class="an26-top">
+    <div class="an26-top-in">
+      <a class="an26-back-mini" href="https://url.velocissimo.app/o/954" target="_top" rel="noopener">
+        <svg viewBox="0 0 9 15" aria-hidden="true"><path d="M7.5 1.5 1.8 7.5l5.7 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Torna in app
+      </a>
+    </div>
+  </header>
+
+  <main class="an26-wrap">
+    <article class="an26-card">
+      <div class="an26-frame"><div class="an26-frame-in">
+
+        <div class="an26-head">
+          <img class="an26-logo" src="https://ariopizza.it/wp-content/uploads/2018/07/ariopizza-logo.png" alt="Ariò Pizza · Food · Delivery, dal 1994" width="200" height="200">
+          <p class="an26-script">Le nostre specialità di mare</p>
+          <h1 class="an26-title">Vigilia &amp; Capodanno</h1>
+          <p class="an26-dates"><span class="nb">Giovedì 24 dicembre</span><span class="sep">·</span><span class="nb">Giovedì 31 dicembre</span></p>
+          <div class="an26-orn" aria-hidden="true">
+            <svg viewBox="0 0 40 12"><path d="M8 6 13 3v6z M32 6 27 3v6z M20 0.5 24 6 20 11.5 16 6z" fill="#B71E28"/></svg>
+          </div>
+        </div>
+
+        <h2 class="an26-sec">ANTIPASTI</h2>
+        <ul class="an26-list">
+          <li class="an26-item"><span class="an26-name">Insalata di mare</span><span class="an26-dots"></span><span class="an26-price">€&nbsp;35 <small>al kg</small></span></li>
+          <li class="an26-item"><span class="an26-name">Carpaccio di salmone marinato agli agrumi <small>200 g</small></span><span class="an26-dots"></span><span class="an26-price">€&nbsp;10</span></li>
+          <li class="an26-item"><span class="an26-name">Polpo con patate</span><span class="an26-dots"></span><span class="an26-price">€&nbsp;28 <small>al kg</small></span></li>
+        </ul>
+
+        <h2 class="an26-sec">FRITTI E PASTELLATI</h2>
+        <ul class="an26-list">
+          <li class="an26-item"><span class="an26-name">Gamberoni in tempura <small>8 pz</small></span><span class="an26-dots"></span><span class="an26-price">€&nbsp;15</span></li>
+          <li class="an26-item"><span class="an26-name">Frittura di calamari e gamberi</span><span class="an26-dots"></span><span class="an26-price">€&nbsp;35 <small>al kg</small></span></li>
+          <li class="an26-item"><span class="an26-name">Fiori di zucca pastellati</span><span class="an26-dots"></span><span class="an26-price">€&nbsp;3,50 <small>cad.</small></span></li>
+          <li class="an26-item"><span class="an26-name">Filetti di baccalà pastellati</span><span class="an26-dots"></span><span class="an26-price">€&nbsp;5 <small>cad.</small></span></li>
+          <li class="an26-item"><span class="an26-name">Verdure pastellate <small class="wrap">zucchine, melanzane, peperoni, carciofi</small></span><span class="an26-dots"></span><span class="an26-price">€&nbsp;18 <small>al kg</small></span></li>
+        </ul>
+
+        <h2 class="an26-sec">PRIMI E SECONDI</h2>
+        <ul class="an26-list">
+          <li class="an26-item"><span class="an26-name">Risotto alla crema di scampi <small>per 2 persone</small></span><span class="an26-dots"></span><span class="an26-price">€&nbsp;24</span></li>
+          <li class="an26-item"><span class="an26-name">Gamberoni al lime e timo <small>5 pz</small></span><span class="an26-dots"></span><span class="an26-price">€&nbsp;15</span></li>
+        </ul>
+
+        <div class="an26-orn" aria-hidden="true">
+          <svg viewBox="0 0 40 12"><path d="M8 6 13 3v6z M32 6 27 3v6z M20 0.5 24 6 20 11.5 16 6z" fill="#B71E28"/></svg>
+        </div>
+
+        <section class="an26-book">
+          <h2>Prenota per telefono</h2>
+          <p><span class="nb line">entro il <strong>22 dicembre</strong> per la Vigilia</span> <span class="nb line">entro il <strong>29 dicembre</strong> per il 31</span></p>
+          <p><strong>Da asporto e a domicilio</strong>, con ritiro e consegna <span class="nb">entro le ore 20:00</span></p>
+          <a class="an26-tel" href="tel:+39065651082">Tel. 06&nbsp;565&nbsp;1082</a>
+          <span class="an26-tel-hint">Tocca il numero per chiamare</span>
+          <p class="an26-addr">Via Anselmo Banduri, 53</p>
+          <p class="an26-wish">Buone Feste!</p>
+        </section>
+
+      </div></div>
+    </article>
+
+    <div class="an26-cta">
+      <a class="an26-back" href="https://url.velocissimo.app/o/954" target="_top" rel="noopener">
+        <svg viewBox="0 0 14 24" aria-hidden="true"><path d="M11.5 2.5 3 12l8.5 9.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Torna in app
+      </a>
+    </div>
+  </main>
+
+  <canvas class="an26-snow" aria-hidden="true"></canvas>
+</div>
+<script>
+(function () {
+  var canvas = document.querySelector('.an26-snow');
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, flakes = [], last = 0;
+
+  // fiocco disegnato una volta sola, azzurro ghiaccio pieno: si legge come neve sia sul bianco sia sul rosso
+  var sprite = document.createElement('canvas');
+  var S = 64; sprite.width = sprite.height = S;
+  var sc = sprite.getContext('2d');
+  var g = sc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(236,243,251,1)');
+  g.addColorStop(0.5, 'rgba(206,222,240,0.95)');
+  g.addColorStop(0.78, 'rgba(184,205,229,0.55)');
+  g.addColorStop(1, 'rgba(184,205,229,0)');
+  sc.fillStyle = g; sc.beginPath(); sc.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); sc.fill();
+
+  function flake(randomY) {
+    var r = 2.2 + Math.random() * 3.8;
+    return {
+      x: Math.random() * W,
+      y: randomY ? Math.random() * H : -10,
+      r: r,
+      vy: 18 + r * 9 + Math.random() * 14,
+      sway: 10 + Math.random() * 22,
+      phase: Math.random() * Math.PI * 2,
+      freq: 0.4 + Math.random() * 0.8,
+      a: 0.7 + Math.random() * 0.3
+    };
+  }
+
+  function resize() {
+    W = canvas.clientWidth || window.innerWidth; H = canvas.clientHeight || window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var target = Math.max(45, Math.min(140, Math.round(W * H / 6500)));
+    while (flakes.length < target) flakes.push(flake(true));
+    flakes.length = target;
+  }
+
+  function tick(t) {
+    var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
+    last = t;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy * dt;
+      f.phase += f.freq * dt;
+      var x = f.x + Math.sin(f.phase) * f.sway;
+      if (f.y - f.r > H) { flakes[i] = flake(false); continue; }
+      ctx.globalAlpha = f.a;
+      var d = f.r * 2.6;
+      ctx.drawImage(sprite, x - d / 2, f.y - d / 2, d, d);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
